@@ -25,19 +25,19 @@ Stack: NestJS (microservice TCP), MySQL + TypeORM, React.js, JWT.
 
 ### 1. Arsitektur Sistem
 
-![Arsitektur Sistem](absensi-karyawan/Arsitektur Program.png)
+![Arsitektur Sistem](./arsitektur.png)
 
 ### 2. ERD Autentikasi Database
 
-![ERD Autentikasi Database](absensi-karyawan/autentikasi_db.png)
+![ERD Autentikasi Database](./autentikasi_db.png)
 
 ### 3. ERD Karyawan Database
 
-![ERD Karyawan Database](absensi-karyawan/karyawan_db.png)
+![ERD Karyawan Database](./karyawan_db.png)
 
 ### 4. ERD Kehadiran Database
 
-![ERD Kehadiran Database](absensi-karyawan/kehadiran_db.png)
+![ERD Kehadiran Database](./kehadiran_db.png)
 
 ## Prasyarat
 
