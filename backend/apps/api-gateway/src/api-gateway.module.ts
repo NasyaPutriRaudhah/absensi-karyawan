@@ -2,13 +2,11 @@ import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { JwtModule } from '@nestjs/jwt';
 import { join } from 'path';
-import { ApiGatewayController } from './api-gateway.controller';
-import { ApiGatewayService } from './api-gateway.service';
+import { AbsenModule } from './absen/absen.module';
+import { AuthClientModule } from './auth/auth-client.module';
 import { AuthModule } from './auth/auth.module';
 import { KaryawanModule } from './karyawan/karyawan.module';
-import { AbsenModule } from './absen/absen.module';
 import { ReferensiModule } from './referensi/referensi.module';
-import { AuthClientModule } from './auth/auth-client.module';
 
 @Module({
   imports: [
@@ -26,13 +24,11 @@ import { AuthClientModule } from './auth/auth-client.module';
         secret: config.get<string>('JWT_SECRET'),
       }),
     }),
+    AuthClientModule,
     AuthModule,
     KaryawanModule,
     AbsenModule,
     ReferensiModule,
-    AuthClientModule,
   ],
-  controllers: [ApiGatewayController],
-  providers: [ApiGatewayService],
 })
 export class ApiGatewayModule {}
