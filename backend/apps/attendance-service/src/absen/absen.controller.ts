@@ -26,9 +26,4 @@ export class AbsenController {
   find(@Payload() filter: FilterPayload) {
     return this.service.find(filter);
   }
-
-  @MessagePattern('absen.findOne')
-findOne(@Payload() id_absen: number) {
-  return this.service.findOne(id_absen);
-}
 }

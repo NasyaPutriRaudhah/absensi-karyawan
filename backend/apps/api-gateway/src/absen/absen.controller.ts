@@ -13,9 +13,7 @@ import { RolesGuard } from '../auth/roles.guard';
 import { Roles } from '../auth/roles.decorator';
 import { CheckInDto } from './dto/check-in.dto';
 import { FilterAbsenDto } from './dto/filter-absen.dto';
-import { ForbiddenException, NotFoundException, Param, ParseIntPipe, StreamableFile } from '@nestjs/common';
-import { createReadStream, existsSync } from 'fs';
-import { extname, resolve, sep } from 'path';
+
 
 @Controller('absen')
 @UseGuards(JwtAuthGuard, RolesGuard)
@@ -85,26 +83,6 @@ export class AbsenController {
       tanggal_selesai: q.tanggal_selesai,
     });
   }
-
-  @Get(':id/foto')
-async foto(@Param('id', ParseIntPipe) id: number, @Req() req: any) {
-  const absen = await firstValueFrom(this.attendance.send('absen.findOne', id));
-  if (!absen) throw new NotFoundException('Absensi tidak ditemukan');
-
-  const boleh = req.user.role === 'HRD' || absen.id_karyawan === req.user.id_karyawan;
-  if (!boleh) throw new ForbiddenException('Akses ditolak');
-  if (!absen.foto_bukti) throw new NotFoundException('Foto tidak tersedia');
-
-  // Pastikan file benar-benar berada di dalam folder uploads
-  const root = resolve(process.cwd(), 'uploads');
-  const file = resolve(root, absen.foto_bukti);
-  if (!file.startsWith(root + sep) || !existsSync(file)) {
-    throw new NotFoundException('Foto tidak ditemukan');
-  }
-
-  const type = extname(file).toLowerCase() === '.png' ? 'image/png' : 'image/jpeg';
-  return new StreamableFile(createReadStream(file), { type });
-}
 
   // --- Monitoring (HRD, view only) ---
 
