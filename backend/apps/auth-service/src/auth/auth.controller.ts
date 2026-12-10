@@ -20,4 +20,14 @@ export class AuthController {
 roles() {
   return this.service.roles();
 }
+
+@MessagePattern('auth.validate')
+validate(@Payload() id_pengguna: number) {
+  return this.service.validate(id_pengguna);
+}
+
+@MessagePattern('auth.setAktif')
+setAktif(@Payload() dto: { id_karyawan: number; aktif: boolean }) {
+  return this.service.setAktif(dto);
+}
 }

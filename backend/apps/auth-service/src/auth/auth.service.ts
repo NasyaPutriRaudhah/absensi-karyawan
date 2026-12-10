@@ -27,6 +27,10 @@ export class AuthService {
       throw new RpcException({ status: 401, message: 'Username atau password salah' });
     }
 
+    if (!user.aktif) {
+      throw new RpcException({ status: 403, message: 'Akun tidak aktif. Hubungi HRD.' });
+    }
+
     const payload = {
       sub: user.id_pengguna,
       id_karyawan: user.id_karyawan,
@@ -71,4 +75,21 @@ export class AuthService {
       order: { id_role: 'ASC' },
     });
   }
+
+  async validate(id_pengguna: number) {
+  const user = await this.penggunaRepo.findOne({
+    where: { id_pengguna },
+    relations: { role: true },
+  });
+  if (!user) return null;
+  return { aktif: user.aktif, role: user.role.nama_role };
+}
+
+async setAktif(dto: { id_karyawan: number; aktif: boolean }) {
+  const res = await this.penggunaRepo.update(
+    { id_karyawan: dto.id_karyawan },
+    { aktif: dto.aktif },
+  );
+  return { id_karyawan: dto.id_karyawan, aktif: dto.aktif, diubah: res.affected ?? 0 };
+}
 }

@@ -8,6 +8,7 @@ import { AuthModule } from './auth/auth.module';
 import { KaryawanModule } from './karyawan/karyawan.module';
 import { AbsenModule } from './absen/absen.module';
 import { ReferensiModule } from './referensi/referensi.module';
+import { AuthClientModule } from './auth/auth-client.module';
 
 @Module({
   imports: [
@@ -29,6 +30,7 @@ import { ReferensiModule } from './referensi/referensi.module';
     KaryawanModule,
     AbsenModule,
     ReferensiModule,
+    AuthClientModule,
   ],
   controllers: [ApiGatewayController],
   providers: [ApiGatewayService],

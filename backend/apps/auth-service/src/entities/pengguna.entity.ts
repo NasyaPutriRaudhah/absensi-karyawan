@@ -10,6 +10,7 @@ export class Pengguna {
   @Column({ length: 100, unique: true }) username: string;
   @Column({ length: 255 }) password_akun: string;
   @Column() id_role: number;
+  @Column({ type: 'boolean', default: true }) aktif: boolean;
   @CreateDateColumn() created_at: Date;
 
   @ManyToOne(() => Role)

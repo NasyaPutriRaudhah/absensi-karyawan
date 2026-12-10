@@ -1,5 +1,6 @@
 import {
-  Body, Controller, Delete, Get, Inject, Param, ParseIntPipe, Patch, Post, UseGuards,
+  BadRequestException,
+  Body, Controller, Delete, Get, Inject, Param, ParseIntPipe, Patch, Post, Req, UseGuards,
 } from '@nestjs/common';
 import { ClientProxy } from '@nestjs/microservices';
 import { firstValueFrom } from 'rxjs';
@@ -70,7 +71,12 @@ export class KaryawanController {
   }
 
   @Delete(':id')
-  remove(@Param('id', ParseIntPipe) id: number) {
-    return this.employee.send('karyawan.remove', id);
+async remove(@Param('id', ParseIntPipe) id: number, @Req() req: any) {
+  if (id === req.user.id_karyawan) {
+    throw new BadRequestException('Anda tidak dapat menonaktifkan akun sendiri');
   }
+  // Akun login dinonaktifkan lebih dulu (aman dan bisa diulang), baru data karyawannya
+  await firstValueFrom(this.auth.send('auth.setAktif', { id_karyawan: id, aktif: false }));
+  return firstValueFrom(this.employee.send('karyawan.remove', id));
+}
 }
