@@ -65,4 +65,10 @@ export class AuthService {
     );
     return { id_pengguna: saved.id_pengguna, id_karyawan: saved.id_karyawan, username: saved.username };
   }
+
+  async roles() {
+    return this.roleRepo.find({
+      order: { id_role: 'ASC' },
+    });
+  }
 }
