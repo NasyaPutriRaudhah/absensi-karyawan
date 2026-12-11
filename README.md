@@ -76,8 +76,6 @@ npm run dev
 
 Frontend: http://localhost:5173
 
-Dokumentasi API (Swagger): http://localhost:3000/docs
-
 ## Akun HRD Pertama
 
 1. Tambahkan satu baris di tabel `karyawan` untuk HRD, catat `id_karyawan`-nya.
