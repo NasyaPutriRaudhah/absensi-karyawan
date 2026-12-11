@@ -205,6 +205,19 @@ Setelah akun berhasil dibuat:
 3. Tambahkan data karyawan lainnya.
 4. Kelola akun login karyawan sesuai kebutuhan.
 
+## API Testing
+
+Seluruh endpoint API telah diuji menggunakan **Postman** untuk memastikan setiap layanan berjalan sesuai dengan fungsinya.
+
+Pengujian mencakup:
+- Autentikasi dan login pengguna.
+- Validasi JWT dan hak akses berdasarkan role.
+- Pengelolaan data karyawan.
+- Proses absensi masuk dan keluar.
+- Upload dan akses foto bukti absensi.
+- Pengambilan riwayat dan monitoring data absensi.
+- Validasi request dan penanganan error.
+
 ## Catatan Keamanan
 
 - Password pengguna disimpan dalam bentuk hash menggunakan bcrypt.
