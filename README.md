@@ -1,25 +1,45 @@
 # Absensi WFH Karyawan
 
-Website absensi kerja dari rumah (WFH) dengan bukti foto, plus halaman monitoring untuk HRD.
+Aplikasi berbasis web untuk mengelola absensi karyawan yang bekerja dari rumah (*Work From Home* / WFH). Aplikasi ini dilengkapi dengan fitur unggah foto sebagai bukti kehadiran serta halaman monitoring bagi HRD untuk memantau aktivitas absensi karyawan.
 
-## Fitur
+## Fitur Utama
 
-- **Karyawan:** login, absen masuk (foto bukti + lokasi opsional), absen keluar, riwayat absensi.
-- **HRD:** kelola data karyawan dan akun login, pantau absensi (view only) dengan filter dan foto bukti.
+### Karyawan
+- Login menggunakan akun yang telah terdaftar.
+- Melakukan absensi masuk dengan mengunggah foto sebagai bukti kehadiran.
+- Menyertakan lokasi (opsional) saat melakukan absensi.
+- Melakukan absensi keluar.
+- Melihat riwayat absensi pribadi.
 
-## Arsitektur
+### HRD
+- Mengelola data karyawan.
+- Mengelola akun pengguna dan hak akses.
+- Memantau data absensi seluruh karyawan.
+- Melihat foto bukti kehadiran.
+- Melakukan pencarian dan filtering data absensi berdasarkan kriteria tertentu.
 
-| Komponen | Port | Database | Tugas |
+## Arsitektur Sistem
+
+Aplikasi ini menggunakan pendekatan **Microservices Architecture**, dengan pemisahan layanan berdasarkan tanggung jawab masing-masing.
+
+| Komponen | Port | Database | Tanggung Jawab |
 |---|---|---|---|
-| api-gateway | 3000 (HTTP) | - | Pintu masuk API, validasi JWT, upload foto |
-| auth-service | 3001 (TCP) | `autentikasi_db` | Login, akun pengguna, role |
-| employee-service | 3002 (TCP) | database karyawan | Karyawan, jabatan, departemen |
-| attendance-service | 3003 (TCP) | database absensi | Data absensi |
-| frontend | 5173 | - | React (Vite) |
+| API Gateway | 3000 (HTTP) | - | Menjadi pintu masuk API, melakukan validasi JWT, dan menangani upload foto. |
+| Auth Service | 3001 (TCP) | `autentikasi_db` | Mengelola autentikasi, akun pengguna, dan role. |
+| Employee Service | 3002 (TCP) | `karyawan_db` | Mengelola data karyawan, jabatan, dan departemen. |
+| Attendance Service | 3003 (TCP) | `kehadiran_db` | Mengelola data absensi karyawan. |
+| Frontend | 5173 | - | Menyediakan antarmuka pengguna menggunakan React.js dan Vite. |
 
-Setiap service memiliki database sendiri dan tidak ada foreign key lintas service.
+Setiap microservice memiliki database masing-masing (*database per service*). Tidak terdapat foreign key yang menghubungkan tabel antar-database maupun antar-service. Komunikasi antar-service dilakukan melalui TCP.
 
-Stack: NestJS (microservice TCP), MySQL + TypeORM, React.js, JWT.
+**Technology Stack:**
+- Backend: NestJS
+- Architecture: Microservices (TCP)
+- Database: MySQL
+- ORM: TypeORM
+- Frontend: React.js + Vite
+- Authentication: JWT
+- Password Hashing: bcrypt
 
 ## Dokumentasi Visual
 
@@ -27,70 +47,169 @@ Stack: NestJS (microservice TCP), MySQL + TypeORM, React.js, JWT.
 
 ![Arsitektur Sistem](./arsitektur.png)
 
-### 2. ERD Autentikasi Database
+### 2. ERD Database Autentikasi
 
 ![ERD Autentikasi Database](./autentikasi_db.png)
 
-### 3. ERD Karyawan Database
+### 3. ERD Database Karyawan
 
 ![ERD Karyawan Database](./karyawan_db.png)
 
-### 4. ERD Kehadiran Database
+### 4. ERD Database Kehadiran
 
 ![ERD Kehadiran Database](./kehadiran_db.png)
 
 ## Prasyarat
 
-Node.js LTS dan MySQL.
+Pastikan perangkat telah memiliki:
+- Node.js (versi LTS)
+- MySQL
+- npm
 
-## Instalasi
+## Instalasi dan Konfigurasi
 
-1. Buat tiga database MySQL dan user untuk masing-masing, lalu buat tabelnya (lihat file SQL proyek).
-2. Salin setiap `.env.example` menjadi `.env`, lalu isi nilainya:
-   - `apps/api-gateway`
-   - `apps/auth-service`
-   - `apps/employee-service`
-   - `apps/attendance-service`
-   - `frontend`
+### 1. Clone Repository
 
-   `JWT_SECRET` harus sama di gateway dan auth-service.
+Clone repository dan masuk ke direktori proyek.
 
-3. Pasang dependency:
+### 2. Konfigurasi Database
 
-   ```bash
-   cd backend && npm install
-   cd ../frontend && npm install
-   ```
+Seluruh skema database sudah disediakan dalam folder `database`.
 
-## Menjalankan
+Untuk membuat database dan seluruh tabel yang diperlukan, cukup jalankan file SQL yang tersedia di folder tersebut melalui MySQL Workbench, phpMyAdmin, atau MySQL CLI.
+
+File SQL tersebut akan membuat tiga database berikut beserta tabel dan relasinya:
+- `karyawan_db`
+- `autentikasi_db`
+- `kehadiran_db`
+
+**Tidak perlu membuat database dan tabel secara manual.**
+
+### 3. Konfigurasi Environment Variables
+
+Salin masing-masing file `.env.example` menjadi `.env`, kemudian sesuaikan konfigurasi koneksi database dan environment lainnya.
+
+Konfigurasi tersedia pada direktori:
+- `apps/api-gateway`
+- `apps/auth-service`
+- `apps/employee-service`
+- `apps/attendance-service`
+- `frontend`
+
+Pastikan nilai `JWT_SECRET` pada API Gateway dan Auth Service sama agar proses validasi token dapat berjalan dengan baik.
+
+### 4. Install Dependencies
+
+Jalankan perintah berikut:
 
 ```bash
-# terminal 1: semua service backend
+# Install backend dependencies
+cd backend
+npm install
+
+# Install frontend dependencies
+cd ../frontend
+npm install
+```
+
+## Menjalankan Aplikasi
+
+Jalankan backend dan frontend melalui terminal yang berbeda.
+
+**Terminal 1 – Backend**
+
+```bash
 cd backend
 npm run start:all
+```
 
-# terminal 2: frontend
+**Terminal 2 – Frontend**
+
+```bash
 cd frontend
 npm run dev
 ```
 
+Aplikasi dapat diakses melalui:
+
 Frontend: http://localhost:5173
 
-## Akun HRD Pertama
+## Data Awal Database
 
-1. Tambahkan satu baris di tabel `karyawan` untuk HRD, catat `id_karyawan`-nya.
-2. Jalankan:
+Setelah menjalankan file SQL untuk membuat database dan tabel, masukkan data awal berupa jabatan, departemen, role, dan data karyawan.
 
-   ```bash
-   cd backend
-   node scripts/seed-hrd.js <username> <password> <id_karyawan>
-   ```
+Contoh pengisian data awal dapat dilakukan melalui query SQL berikut.
 
-3. Login dengan akun tersebut, lalu tambahkan karyawan lain dari halaman **Karyawan**.
+**1. Mengisi Data Jabatan dan Departemen**
+
+```sql
+USE karyawan_db;
+
+INSERT INTO jabatan (nama_jabatan) VALUES
+('HRD'),
+('Staff'),
+('Manager');
+
+INSERT INTO departemen (nama_departemen) VALUES
+('Human Resources'),
+('IT'),
+('Finance');
+```
+
+**2. Mengisi Data Role**
+
+```sql
+USE autentikasi_db;
+
+INSERT INTO role (nama_role) VALUES
+('HRD'),
+('Karyawan');
+```
+
+**3. Mengisi Data Karyawan**
+
+Contoh menambahkan satu karyawan dengan jabatan HRD dan departemen Human Resources:
+
+```sql
+USE karyawan_db;
+
+INSERT INTO karyawan
+(nama, id_jabatan, id_departemen, alamat)
+VALUES
+('Admin HRD', 1, 1, 'Yogyakarta');
+```
+
+Catatan: Pastikan nilai `id_jabatan` dan `id_departemen` sesuai dengan ID yang tersedia di database.
+
+## Membuat Akun HRD Pertama
+
+Setelah data karyawan HRD berhasil ditambahkan, buat akun login menggunakan script seed yang tersedia.
+
+Jalankan perintah berikut dari direktori backend:
+
+```bash
+node scripts/seed-hrd.js <username> <password> <id_karyawan>
+```
+
+Contoh:
+
+```bash
+node scripts/seed-hrd.js admin admin123 1
+```
+
+Perintah tersebut akan membuat akun HRD dengan menghubungkan akun pengguna ke data karyawan berdasarkan `id_karyawan`.
+
+Setelah akun berhasil dibuat:
+1. Login menggunakan akun HRD.
+2. Buka halaman **Karyawan**.
+3. Tambahkan data karyawan lainnya.
+4. Kelola akun login karyawan sesuai kebutuhan.
 
 ## Catatan Keamanan
 
-- Password disimpan sebagai hash bcrypt; JWT berlaku 8 jam dan status akun dicek di setiap request.
-- Foto bukti hanya bisa dibuka HRD atau pemilik absen.
-- Karyawan yang dinonaktifkan tidak bisa login. Pengaktifan kembali dilakukan lewat database.
-- Geolokasi dan kamera di browser memerlukan HTTPS saat dipublikasikan (localhost dikecualikan).
+- Password pengguna disimpan dalam bentuk hash menggunakan bcrypt.
+- JWT memiliki masa berlaku selama 8 jam.
+- Status keaktifan akun diperiksa pada setiap request.
+- Foto bukti absensi hanya dapat diakses oleh HRD dan karyawan yang bersangkutan.
+- Karyawan yang dinonaktifkan tidak dapat melakukan login. Pengaktifan kembali akun dilakukan melalui database.
+- Akses kamera dan geolokasi pada browser memerlukan koneksi HTTPS ketika aplikasi dipublikasikan. Pengecualian berlaku untuk lingkungan localhost.
