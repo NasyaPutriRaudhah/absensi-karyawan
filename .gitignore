@@ -22,3 +22,6 @@ backend/uploads/*
 # IDE
 .idea/
 .vscode/
+
+.postman/
+postman/
