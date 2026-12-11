@@ -7,7 +7,7 @@ Aplikasi berbasis web untuk mengelola absensi karyawan yang bekerja dari rumah (
 ### Karyawan
 - Login menggunakan akun yang telah terdaftar.
 - Melakukan absensi masuk dengan mengunggah foto sebagai bukti kehadiran.
-- Menyertakan lokasi (opsional) saat melakukan absensi.
+- Menyertakan lokasi saat melakukan absensi.
 - Melakukan absensi keluar.
 - Melihat riwayat absensi pribadi.
 
